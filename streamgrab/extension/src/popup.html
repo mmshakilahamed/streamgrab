@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <strong>StreamGrab</strong>
+  <button id="dashboard" class="sg-primary" type="button">Open StreamGrab</button>
+</header>
+<p id="status" class="sg-note">Checking the app…</p>
+<div id="permission" hidden>
+  <p class="sg-error">StreamGrab needs permission to see video requests on websites.</p>
+  <button id="grant" class="sg-primary" type="button">Allow on all sites</button>
+</div>
+<div id="panel"></div>
+<footer>
+  <label class="sg-check"><input id="showButton" type="checkbox"> Show the download button on videos</label>
+</footer>
+<script src="ui.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

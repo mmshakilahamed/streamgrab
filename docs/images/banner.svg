@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="StreamGrab: a download manager for online video and audio">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1e4b"/><stop offset=".5" stop-color="#1f6feb"/><stop offset="1" stop-color="#6d3fd1"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#28c4b0"/><stop offset="1" stop-color="#ffd166"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+  <g fill="#ffffff" opacity=".08">
+    <circle cx="1090" cy="40" r="150"/><circle cx="1000" cy="300" r="90"/><circle cx="70" cy="320" r="120"/>
+  </g>
+  <g transform="translate(110 84)">
+    <rect width="150" height="150" rx="36" fill="#ffffff"/>
+    <path d="M62 30h26v50h24L75 118 38 80h24z" fill="#1f6feb"/>
+    <rect x="38" y="125" width="74" height="9" rx="4.5" fill="#28c4b0"/>
+  </g>
+  <g font-family="'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif" fill="#ffffff">
+    <text x="310" y="150" font-size="84" font-weight="800">StreamGrab</text>
+    <text x="314" y="200" font-size="30" opacity=".92">Play it. Grab it. Keep it for offline viewing.</text>
+  </g>
+  <rect x="314" y="228" width="520" height="8" rx="4" fill="#ffffff" opacity=".25"/>
+  <rect x="314" y="228" width="360" height="8" rx="4" fill="url(#line)"/>
+</svg>

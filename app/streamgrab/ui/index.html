@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="streamgrab-token" content="__TOKEN__">
+<title>StreamGrab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><span class="logo">↓</span> StreamGrab</h1>
+  <div>
+    <button id="folder">Open folder</button>
+    <button id="settings-toggle">Settings</button>
+  </div>
+</header>
+<main>
+  <form id="add">
+    <input id="url" type="url" required placeholder="Paste a video page, stream (.m3u8 / .mpd) or file link">
+    <select id="quality" aria-label="Quality">
+      <option value="best">Best quality</option>
+      <option value="2160">Up to 2160p</option>
+      <option value="1440">Up to 1440p</option>
+      <option value="1080">Up to 1080p</option>
+      <option value="720">Up to 720p</option>
+      <option value="480">Up to 480p</option>
+      <option value="360">Up to 360p</option>
+      <option value="audio">Audio only (MP3)</option>
+    </select>
+    <button class="primary">Download</button>
+  </form>
+
+  <form id="settings" hidden>
+    <label class="wide">Download folder <input name="download_dir" required></label>
+    <label>Downloads at once <input name="max_concurrent" type="number" min="1" max="10"></label>
+    <label>Connections per download <input name="connections" type="number" min="1" max="32"></label>
+    <label class="check"><input name="prefer_mp4" type="checkbox"> Prefer MP4 / H.264 (plays everywhere)</label>
+    <div class="wide"><button class="primary">Save settings</button> <span id="tools"></span></div>
+  </form>
+
+  <p id="message" role="status" hidden></p>
+  <ul id="list"></ul>
+  <p id="empty">No downloads yet. Paste a link above, or play a video in your browser and click the
+    <b>Download this video</b> button added by the extension.</p>
+  <p class="hint">Extension installed? Reload this page once and it pairs automatically.
+    <span id="paired"></span></p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
