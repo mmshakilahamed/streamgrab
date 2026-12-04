@@ -265,6 +265,24 @@ async function handle(message, sender) {
       return {};
     }
     case 'status': await callApp('/api/downloads'); return {};
+    case 'dlInfo': {
+      const rec = (await api.storage.session.get(dkey(message.id)))[dkey(message.id)];
+      if (!rec) throw new Error('This download was already handled.');
+      const { sendCookies } = await api.storage.local.get('sendCookies');
+      return { info: { name: rec.name, size: rec.size, host: new URL(rec.url).hostname, sendCookies: Boolean(sendCookies) } };
+    }
+    case 'dlDecision': {
+      const rec = (await api.storage.session.get(dkey(message.id)))[dkey(message.id)];
+      if (!rec) return {};
+      await api.storage.session.remove([dkey(message.id), `win:${rec.windowId}`]);
+      if (message.choice === 'app') {
+        await api.storage.local.set({ sendCookies: Boolean(message.cookies) });
+        handoff(rec, Boolean(message.cookies));
+      } else {
+        await resume(rec.id);
+      }
+      return {};
+    }
     case 'openDashboard': await api.tabs.create({ url: `${APP}/` }); return {};
     default: throw new Error('Unknown request.');
   }
@@ -295,3 +313,75 @@ api.contextMenus.onClicked.addListener(async (info, tab) => {
   }
   await api.action.setBadgeText({ tabId: tab.id, text });
 });
+
+// ---- normal browser downloads ---------------------------------------------------
+// Each download is paused, the user is asked, and the browser's own copy is only
+// cancelled after the app has really started receiving the file.
+const MIN_DOWNLOAD = 2 * 1024 * 1024; // smaller files stay with the browser
+const dkey = (id) => `dl:${id}`;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const resume = (id) => api.downloads.resume(id).catch(() => {});
+
+async function appRunning() {
+  const { token } = await api.storage.local.get('token');
+  if (!token) return false;
+  try { return (await fetch(`${APP}/api/ping`, { signal: AbortSignal.timeout(2000) })).ok; } catch { return false; }
+}
+
+async function onDownload(item) {
+  const { captureDownloads } = await api.storage.local.get('captureDownloads');
+  const url = item.finalUrl || item.url;
+  if (captureDownloads === false || !isWeb(url) || item.incognito || item.byExtensionId
+    || item.state !== 'in_progress') return;
+  try { await api.downloads.pause(item.id); } catch { return; } // already finished
+  let cur = item;
+  for (let i = 0; i < 6; i++) { // the name and size arrive a moment after the start
+    const [found] = await api.downloads.search({ id: item.id });
+    if (!found || found.state === 'complete' || (found.state === 'interrupted' && !found.paused && !found.canResume)) return;
+    cur = found;
+    if (cur.filename && cur.totalBytes > 0) break;
+    await sleep(250);
+  }
+  const size = cur.totalBytes > 0 ? cur.totalBytes : null;
+  if ((size && size < MIN_DOWNLOAD) || !(await appRunning())) return resume(item.id);
+  const name = (cur.filename || '').split(/[\\/]/).pop() || fileName(url);
+  const rec = { id: item.id, url, name, size, referrer: item.referrer };
+  const win = await api.windows.create({ url: api.runtime.getURL(`prompt.html?id=${item.id}`),
+    type: 'popup', width: 460, height: 360 });
+  rec.windowId = win.id;
+  await api.storage.session.set({ [dkey(item.id)]: rec, [`win:${win.id}`]: item.id });
+}
+api.downloads?.onCreated.addListener((item) => { onDownload(item).catch(() => resume(item.id)); });
+
+// Closing the prompt without choosing leaves the download to the browser.
+api.windows.onRemoved.addListener(async (windowId) => {
+  const id = (await api.storage.session.get(`win:${windowId}`))[`win:${windowId}`];
+  if (id === undefined) return;
+  await api.storage.session.remove([`win:${windowId}`, dkey(id)]);
+  await resume(id);
+});
+
+async function handoff(rec, useCookies) {
+  let jobId;
+  try {
+    const headers = { 'User-Agent': navigator.userAgent };
+    if (isWeb(rec.referrer)) headers.Referer = rec.referrer;
+    const request = { url: rec.url, kind: 'file', title: rec.name, headers, quality: 'best' };
+    if (useCookies) request.cookies = await api.cookies.getAll({ url: rec.url });
+    jobId = (await callApp('/api/downloads', request)).id;
+    for (const end = Date.now() + 25000; ;) {
+      const job = (await callApp('/api/downloads')).downloads.find((d) => d.id === jobId);
+      if (!job) throw new Error('Removed in the app.');
+      if (job.status === 'error') throw new Error(job.error);
+      if (job.status === 'queued' || job.status === 'completed' || job.downloaded > 0) break;
+      if (Date.now() > end) throw new Error('The app did not start the download.');
+      await sleep(400);
+    }
+  } catch {
+    // The app could not get the file (one-time link, login, app closed): the browser carries on.
+    if (jobId) await callApp(`/api/downloads/${jobId}/remove`, {}).catch(() => {});
+    return resume(rec.id);
+  }
+  await api.downloads.cancel(rec.id).catch(() => {});
+  await api.downloads.erase({ id: rec.id }).catch(() => {});
+}

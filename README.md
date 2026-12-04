@@ -4,7 +4,7 @@
 
 <br>
 
-![Version](https://img.shields.io/badge/version-1.0.0-1f6feb?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.1.1-1f6feb?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Platforms](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-6d3fd1?style=for-the-badge)
 <br>
@@ -43,6 +43,7 @@ simple dashboard.
 | 📋 | **Queue** | Run several downloads at once |
 | 🧲 | **Right-click menu** | Send a link or video straight to the app |
 | 🌐 | **Paste a link** | Use the dashboard from any browser |
+| 📥 | **Normal downloads (new)** | Asks whether StreamGrab should take over files your browser starts downloading, showing the name and size |
 | 🔑 | **Site login (optional)** | Download videos from sites you are signed in to |
 
 <div align="center">
@@ -151,6 +152,17 @@ With the app running, open or reload <http://127.0.0.1:9614/>. When you see
 > For videos that need a sign-in, tick **Use my site login**. It stays on until you untick it.
 
 Files are saved to `Downloads/StreamGrab` by default.
+
+### 📥 Normal browser downloads
+
+When your browser starts an ordinary file download of **2 MB or more**, StreamGrab holds it for a
+moment and asks whether to take it over. The prompt shows the file name and size.
+
+- **Download with StreamGrab:** the browser's own copy is cancelled once the app has started receiving the file.
+- **Use the browser**, closing the prompt, or any problem (app not running, one-time links, login errors): the browser carries on with its own download.
+- Files under 2 MB, private windows and downloads created by pages in the browser (`blob:` links) are left alone.
+- Turn it off any time with **Offer to catch normal file downloads** in the toolbar menu. Video detection keeps working either way.
+- The extension now asks for the **downloads** permission.
 
 ## ⚠️ Limitations
 

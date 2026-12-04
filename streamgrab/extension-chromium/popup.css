@@ -1,5 +1,0 @@
-body { width: 320px; margin: 0; padding: 12px; background: #1b1e23; color: #eef0f3; font: 13px system-ui, sans-serif; }
-header { display: flex; justify-content: space-between; align-items: center; }
-#panel { margin: 10px 0; }
-footer { border-top: 1px solid #3a404a; padding-top: 9px; }
-[hidden] { display: none !important; }

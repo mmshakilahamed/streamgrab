@@ -12,6 +12,10 @@ const send = (message) => api.runtime.sendMessage(message);
   $('showButton').checked = showButton !== false;
   $('showButton').onchange = (e) => api.storage.local.set({ showButton: e.target.checked });
 
+  const { captureDownloads } = await api.storage.local.get('captureDownloads');
+  $('capture').checked = captureDownloads !== false;
+  $('capture').onchange = (e) => api.storage.local.set({ captureDownloads: e.target.checked });
+
   // Firefox lets users withhold site access.
   const everywhere = { origins: ['<all_urls>'] };
   $('permission').hidden = await api.permissions.contains(everywhere);
